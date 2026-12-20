@@ -1,0 +1,14 @@
+# cloudflared на VPS: только защищенный origin, не контроллер.
+# Создайте именованный Tunnel и отдельное Access-приложение заранее.
+tunnel: YOUR_TUNNEL_UUID
+credentials-file: /etc/cloudflared/YOUR_TUNNEL_UUID.json
+ingress:
+  - hostname: contractor.example.invalid
+    service: http://127.0.0.1:18081
+    originRequest:
+      access:
+        required: true
+        teamName: YOUR_TEAM
+        audTag:
+          - YOUR_APPLICATION_AUD
+  - service: http_status:404

@@ -1,0 +1,83 @@
+{
+  "name": "Временный доступ: проверка срока и автоотзыв",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "5d490110-12d4-4c26-ae66-843101137111",
+      "name": "Каждую минуту",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "be1e8719-8a18-4d52-8f88-4ea30ab64aa3",
+      "name": "Ручной тест",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://guard:8081/tick",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "96fd9410-77a3-45d0-927c-98cebd22d891",
+      "name": "Отозвать просроченный допуск",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        80
+      ]
+    }
+  ],
+  "connections": {
+    "Каждую минуту": {
+      "main": [
+        [
+          {
+            "node": "Отозвать просроченный допуск",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ручной тест": {
+      "main": [
+        [
+          {
+            "node": "Отозвать просроченный допуск",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

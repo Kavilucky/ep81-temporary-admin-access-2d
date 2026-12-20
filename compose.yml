@@ -1,0 +1,59 @@
+name: contractor-access-demo
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: accessguard
+      POSTGRES_USER: accessguard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U accessguard -d accessguard"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  guard:
+    build: .
+    environment:
+      PGHOST: db
+      PGDATABASE: accessguard
+      PGUSER: accessguard
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      CONTROLLER_TOKEN: ${CONTROLLER_TOKEN:?set CONTROLLER_TOKEN}
+      EDGE_MODE: ${EDGE_MODE:-demo}
+      CONTRACTOR_EMAIL: ${CONTRACTOR_EMAIL:-contractor@example.invalid}
+      SESSION_TTL_SEC: ${SESSION_TTL_SEC:-300}
+      CF_ACCOUNT_ID: ${CF_ACCOUNT_ID:-}
+      CF_APP_ID: ${CF_APP_ID:-}
+      CF_POLICY_ID: ${CF_POLICY_ID:-}
+      CF_HOSTNAME: ${CF_HOSTNAME:-}
+      CF_AUD: ${CF_AUD:-}
+      CF_TEAM: ${CF_TEAM:-}
+      CF_POLICY_NAME: ${CF_POLICY_NAME:-temporary-contractor-demo}
+      CF_API_TOKEN: ${CF_API_TOKEN:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+    ports:
+      - "127.0.0.1:18080:8081"
+      - "127.0.0.1:18081:8080"
+    depends_on:
+      db: {condition: service_healthy}
+    restart: unless-stopped
+  n8n:
+    image: ${N8N_IMAGE:-docker.n8n.io/n8nio/n8n:latest}
+    ports: ["127.0.0.1:5678:5678"]
+    environment:
+      N8N_HOST: localhost
+      N8N_PROTOCOL: http
+      N8N_SECURE_COOKIE: "false"
+      GENERIC_TIMEZONE: ${TIMEZONE:-Europe/Moscow}
+      N8N_DIAGNOSTICS_ENABLED: "false"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      guard: {condition: service_started}
+volumes:
+  pg_data:
+  n8n_data:
